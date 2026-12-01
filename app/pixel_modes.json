@@ -1,0 +1,1010 @@
+{
+"groups": [
+{
+"name": "Basic",
+"items": [
+[
+0,
+"Auto Play"
+],
+[
+1,
+"Magic Forward"
+],
+[
+2,
+"Magic (reverse)"
+],
+[
+212,
+"7-Color Energy"
+],
+[
+193,
+"7-Color Jump"
+],
+[
+194,
+"R-G-B Jump"
+],
+[
+195,
+"Y-C-M Jump"
+],
+[
+196,
+"7-Color Strobe"
+],
+[
+197,
+"R-G-B Strobe"
+],
+[
+198,
+"Y-C-M Strobe"
+],
+[
+199,
+"7-Color Gradual"
+],
+[
+200,
+"R-Y Gradual"
+],
+[
+201,
+"R-P Gradual"
+],
+[
+202,
+"G-C Gradual"
+],
+[
+203,
+"G-Y Gradual"
+],
+[
+204,
+"B-P Gradual"
+],
+[
+205,
+"Red Marquee"
+],
+[
+206,
+"Green Marquee"
+],
+[
+207,
+"Blue Marquee"
+],
+[
+208,
+"Yellow Marquee"
+],
+[
+209,
+"Cyan Marquee"
+],
+[
+210,
+"Purple Marquee"
+],
+[
+211,
+"White Marquee"
+],
+[
+77,
+"7-Color Race"
+],
+[
+78,
+"7-Color Race (reverse)"
+],
+[
+79,
+"R-G-B Race"
+],
+[
+80,
+"R-G-B Race (reverse)"
+],
+[
+81,
+"Y-C-M Race"
+],
+[
+82,
+"Y-C-M Race (reverse)"
+],
+[
+83,
+"7-Color Wave"
+],
+[
+84,
+"7-Color Wave (reverse)"
+],
+[
+85,
+"R-G-B Wave"
+],
+[
+86,
+"R-G-B Wave (reverse)"
+],
+[
+87,
+"Y-C-M Wave"
+],
+[
+88,
+"Y-C-M Wave (reverse)"
+],
+[
+181,
+"7-Color Flush"
+],
+[
+182,
+"7-Color Flush (reverse)"
+],
+[
+183,
+"R-G-B Flush"
+],
+[
+184,
+"R-G-B Flush (reverse)"
+],
+[
+185,
+"Y-C-M Flush"
+],
+[
+186,
+"Y-C-M Flush (reverse)"
+],
+[
+187,
+"7-Color Flush Close"
+],
+[
+188,
+"7-Color Flush Open"
+],
+[
+189,
+"R-G-B Flush Close"
+],
+[
+190,
+"R-G-B Flush Open"
+],
+[
+191,
+"Y-C-M Flush Close"
+],
+[
+192,
+"Y-C-M Flush Open"
+]
+]
+},
+{
+"name": "Curtain",
+"items": [
+[
+57,
+"7-Color Close"
+],
+[
+58,
+"7-Color Open"
+],
+[
+59,
+"R-G-B Close"
+],
+[
+60,
+"R-G-B Open"
+],
+[
+61,
+"Y-C-M Close"
+],
+[
+62,
+"Y-C-M Open"
+],
+[
+63,
+"Red Close"
+],
+[
+64,
+"Red Open"
+],
+[
+65,
+"Green Close"
+],
+[
+66,
+"Green Open"
+],
+[
+67,
+"Blue Close"
+],
+[
+68,
+"Blue Open"
+],
+[
+69,
+"Yellow Close"
+],
+[
+70,
+"Yellow Open"
+],
+[
+71,
+"Cyan Close"
+],
+[
+72,
+"Cyan Open"
+],
+[
+73,
+"Purple Close"
+],
+[
+74,
+"Purple Open"
+],
+[
+75,
+"White Close"
+],
+[
+76,
+"White Open"
+]
+]
+},
+{
+"name": "Transition",
+"items": [
+[
+3,
+"7-Color Trans"
+],
+[
+4,
+"7-Color Trans (reverse)"
+],
+[
+5,
+"R-G-B Trans"
+],
+[
+6,
+"R-G-B Trans (reverse)"
+],
+[
+7,
+"Y-C-M Trans"
+],
+[
+8,
+"Y-C-M Trans (reverse)"
+],
+[
+9,
+"6-Color to Red"
+],
+[
+10,
+"6-Color to Red (reverse)"
+],
+[
+11,
+"6-Color to Green"
+],
+[
+12,
+"6-Color to Green (reverse)"
+],
+[
+13,
+"6-Color to Blue"
+],
+[
+14,
+"6-Color to Blue (reverse)"
+],
+[
+15,
+"6-Color to Cyan"
+],
+[
+16,
+"6-Color to Cyan (reverse)"
+],
+[
+17,
+"6-Color to Yellow"
+],
+[
+18,
+"6-Color to Yellow (reverse)"
+],
+[
+19,
+"6-Color to Purple"
+],
+[
+20,
+"6-Color to Purple (reverse)"
+],
+[
+21,
+"6-Color to White"
+],
+[
+22,
+"6-Color to White (reverse)"
+]
+]
+},
+{
+"name": "Water",
+"items": [
+[
+39,
+"7-Color Water"
+],
+[
+40,
+"7-Color Water (reverse)"
+],
+[
+41,
+"R-G-B Water"
+],
+[
+42,
+"R-G-B Water (reverse)"
+],
+[
+43,
+"Y-C-M Water"
+],
+[
+44,
+"Y-C-M Water (reverse)"
+],
+[
+45,
+"R-G Water"
+],
+[
+46,
+"R-G Water (reverse)"
+],
+[
+47,
+"G-B Water"
+],
+[
+48,
+"G-B Water (reverse)"
+],
+[
+49,
+"Y-B Water"
+],
+[
+50,
+"Y-B Water (reverse)"
+],
+[
+51,
+"Y-C Water"
+],
+[
+52,
+"Y-C Water (reverse)"
+],
+[
+53,
+"C-P Water"
+],
+[
+54,
+"C-P Water (reverse)"
+],
+[
+55,
+"White Water"
+],
+[
+56,
+"White Water (reverse)"
+]
+]
+},
+{
+"name": "Flow",
+"items": [
+[
+143,
+"W-R-W Flow"
+],
+[
+144,
+"W-R-W Flow (reverse)"
+],
+[
+145,
+"W-G-W Flow"
+],
+[
+146,
+"W-G-W Flow (reverse)"
+],
+[
+147,
+"W-B-W Flow"
+],
+[
+148,
+"W-B-W Flow (reverse)"
+],
+[
+149,
+"W-Y-W Flow"
+],
+[
+150,
+"W-Y-W Flow (reverse)"
+],
+[
+151,
+"W-C-W Flow"
+],
+[
+152,
+"W-C-W Flow (reverse)"
+],
+[
+153,
+"W-P-W Flow"
+],
+[
+154,
+"W-P-W Flow (reverse)"
+],
+[
+155,
+"R-W-R Flow"
+],
+[
+156,
+"R-W-R Flow (reverse)"
+],
+[
+157,
+"G-W-G Flow"
+],
+[
+158,
+"G-W-G Flow (reverse)"
+],
+[
+159,
+"B-W-B Flow"
+],
+[
+160,
+"B-W-B Flow (reverse)"
+],
+[
+161,
+"Y-W-Y Flow"
+],
+[
+162,
+"Y-W-Y Flow (reverse)"
+],
+[
+163,
+"C-W-C Flow"
+],
+[
+164,
+"C-W-C Flow (reverse)"
+],
+[
+165,
+"P-W-P Flow"
+],
+[
+166,
+"P-W-P Flow (reverse)"
+]
+]
+},
+{
+"name": "Tail",
+"items": [
+[
+23,
+"7-Color Tail"
+],
+[
+24,
+"7-Color Tail (reverse)"
+],
+[
+25,
+"Red Tail"
+],
+[
+26,
+"Red Tail (reverse)"
+],
+[
+27,
+"Green Tail"
+],
+[
+28,
+"Green Tail (reverse)"
+],
+[
+29,
+"Blue Tail"
+],
+[
+30,
+"Blue Tail (reverse)"
+],
+[
+31,
+"Yellow Tail"
+],
+[
+32,
+"Yellow Tail (reverse)"
+],
+[
+33,
+"Cyan Tail"
+],
+[
+34,
+"Cyan Tail (reverse)"
+],
+[
+35,
+"Purple Tail"
+],
+[
+36,
+"Purple Tail (reverse)"
+],
+[
+37,
+"White Tail"
+],
+[
+38,
+"White Tail (reverse)"
+]
+]
+},
+{
+"name": "Running",
+"items": [
+[
+89,
+"Red Running"
+],
+[
+91,
+"Green Running"
+],
+[
+93,
+"Blue Running"
+],
+[
+95,
+"Yellow Running"
+],
+[
+97,
+"Cyan Running"
+],
+[
+99,
+"Purple Running"
+],
+[
+101,
+"White Running"
+],
+[
+103,
+"7-Color Running"
+],
+[
+105,
+"R-G-B Running"
+],
+[
+107,
+"Y-C-M Running"
+],
+[
+109,
+"B-P-C-Y Running"
+],
+[
+111,
+"B-G-C-Y Running"
+],
+[
+113,
+"Red-Dot in White Running"
+],
+[
+115,
+"Green-Dot in Red Running"
+],
+[
+117,
+"Blue-Dot in Green Running"
+],
+[
+119,
+"Yellow-Dot in Blue Running"
+],
+[
+121,
+"Cyan-Dot in Yellow Running"
+],
+[
+123,
+"Purple-Dot in Cyan Running"
+],
+[
+125,
+"White-Dot in Purple Running"
+],
+[
+127,
+"White-Dot in Red Running"
+],
+[
+129,
+"7-Color in Red Running"
+],
+[
+131,
+"7-Color in Green Running"
+],
+[
+133,
+"7-Color in Blue Running"
+],
+[
+135,
+"7-Color in Yellow Running"
+],
+[
+137,
+"7-Color in Cyan Running"
+],
+[
+139,
+"7-Color in Purple Running"
+],
+[
+141,
+"7-Color in White Running"
+],
+[
+167,
+"Green-Dot in Blue Running"
+],
+[
+169,
+"Green-Dot in Red Running"
+],
+[
+171,
+"Red-Dot in Blue Running"
+],
+[
+173,
+"Cyan-Dot in Yellow Running"
+],
+[
+175,
+"Yellow-Dot in Purple Running"
+],
+[
+177,
+"White-Dot in Yellow Running"
+],
+[
+179,
+"Yellow-Dot in White Running"
+]
+]
+},
+{
+"name": "Running (reverse)",
+"items": [
+[
+90,
+"Red Run (reverse)"
+],
+[
+92,
+"Green Run (reverse)"
+],
+[
+94,
+"Blue Run (reverse)"
+],
+[
+96,
+"Yellow Run (reverse)"
+],
+[
+98,
+"Cyan Run (reverse)"
+],
+[
+100,
+"Purple Run (reverse)"
+],
+[
+102,
+"White Run (reverse)"
+],
+[
+104,
+"7-Color Run (reverse)"
+],
+[
+106,
+"R-G-B Run (reverse)"
+],
+[
+108,
+"Y-C-M Run (reverse)"
+],
+[
+110,
+"B-P-C-Y Run (reverse)"
+],
+[
+112,
+"B-G-C-Y Run (reverse)"
+],
+[
+114,
+"Red-Dot in White Run (reverse)"
+],
+[
+116,
+"Green-Dot in Red Run (reverse)"
+],
+[
+118,
+"Blue-Dot in Green Run (reverse)"
+],
+[
+120,
+"Yellow-Dot in Blue Run (reverse)"
+],
+[
+122,
+"Cyan-Dot in Yellow Run (reverse)"
+],
+[
+124,
+"Purple-Dot in Cyan Run (reverse)"
+],
+[
+126,
+"White-Dot in Purple Run (reverse)"
+],
+[
+128,
+"White-Dot in Red Run (reverse)"
+],
+[
+130,
+"7-Color in Red Run (reverse)"
+],
+[
+132,
+"7-Color in Green Run (reverse)"
+],
+[
+134,
+"7-Color in Blue Run (reverse)"
+],
+[
+136,
+"7-Color in Yellow Run (reverse)"
+],
+[
+138,
+"7-Color in Cyan Run (reverse)"
+],
+[
+140,
+"7-Color in Purple Run (reverse)"
+],
+[
+142,
+"7-Color in White Run (reverse)"
+],
+[
+168,
+"Green-Dot in Blue Run (reverse)"
+],
+[
+170,
+"Green-Dot in Red Run (reverse)"
+],
+[
+172,
+"Red-Dot in Blue Run (reverse)"
+],
+[
+174,
+"Cyan-Dot in Yellow Run (reverse)"
+],
+[
+176,
+"Yellow-Dot in Purple Run (reverse)"
+],
+[
+178,
+"White-Dot in Yellow Run (reverse)"
+],
+[
+180,
+"Yellow-Dot in White Run (reverse)"
+]
+]
+}
+],
+"scenes": [
+[
+1,
+"Sunrise"
+],
+[
+2,
+"Sunset"
+],
+[
+3,
+"Birthday"
+],
+[
+4,
+"Candlelight"
+],
+[
+5,
+"Fireworks"
+],
+[
+6,
+"Party"
+],
+[
+7,
+"Date night"
+],
+[
+8,
+"Starry sky"
+],
+[
+9,
+"Romantic"
+],
+[
+10,
+"Disco"
+],
+[
+11,
+"Rainbow"
+],
+[
+12,
+"Movie"
+],
+[
+13,
+"Christmas"
+],
+[
+14,
+"Flowing"
+],
+[
+15,
+"Sleeping"
+],
+[
+16,
+"Ocean"
+],
+[
+17,
+"Forest"
+],
+[
+18,
+"Reading"
+],
+[
+19,
+"Working"
+],
+[
+20,
+"Dazzle"
+],
+[
+21,
+"Gentle"
+],
+[
+22,
+"Wedding"
+],
+[
+23,
+"Snow"
+],
+[
+24,
+"Fire"
+],
+[
+25,
+"Lightning"
+],
+[
+26,
+"Valentine\\'s Day"
+],
+[
+27,
+"Halloween"
+],
+[
+28,
+"Warning"
+]
+]
+}

@@ -1,0 +1,7 @@
+bleak>=0.22
+pywebview>=5
+pystray
+pillow
+numpy
+soundcard
+mss

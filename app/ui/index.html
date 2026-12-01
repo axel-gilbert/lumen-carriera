@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lumen</title>
+<style>
+:root{
+  --bg:#0a0a0e; --side:#0e0e13; --panel:rgba(255,255,255,.04); --panel2:rgba(255,255,255,.075); --line:rgba(255,255,255,.075);
+  --text:#f4f4f7; --muted:#9a9aa6; --faint:#5d5d68; --ok:#34d399; --warn:#fbbf24; --err:#f87171; --cur:#ffa050;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none}
+html,body{height:100%;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit;color:inherit}
+.ic{display:block;flex:none}
+.app{display:grid;grid-template-columns:212px 1fr;grid-template-rows:48px 1fr;height:100%}
+
+/* title bar */
+.titlebar{grid-column:1/3;display:flex;align-items:center;gap:12px;padding:0 8px 0 20px;border-bottom:1px solid var(--line);background:var(--side)}
+.brand{font:600 15px "Segoe UI Variable Display","Segoe UI";display:flex;align-items:center;gap:9px}
+.brand i{width:15px;height:15px;border-radius:50%;background:conic-gradient(#ff5f6d,#ffc371,#47e5bc,#5b8cff,#c86bff,#ff5f6d)}
+.drag{flex:1;height:100%}
+.pill{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:var(--warn);animation:pulse 1.6s infinite}
+.pill.connected .dot{background:var(--ok);animation:none;box-shadow:0 0 10px var(--ok)}
+.pill.error .dot{background:var(--err)} .pill.paused .dot{background:#8d8d99;animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #fbbf2488}100%{box-shadow:0 0 0 8px #fbbf2400}}
+.winbtn{width:40px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--muted)}
+.winbtn:hover{background:var(--panel2);color:var(--text)} .winbtn.x:hover{background:#e5484d;color:#fff}
+
+/* navigation */
+.side{background:var(--side);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:3px}
+.nav{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;color:var(--muted);font-weight:500;text-align:left;transition:.15s}
+.nav:hover{background:var(--panel);color:var(--text)}
+.nav.active{background:var(--panel2);color:var(--text)}
+.nav.active .ic{color:var(--cur)}
+.side .spacer{flex:1}
+.now{margin-top:8px;padding:12px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-size:12px;color:var(--muted)}
+.now b{display:block;color:var(--text);font-size:13px;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* content */
+.main{display:flex;flex-direction:column;min-height:0;min-width:0}
+.hero{position:relative;height:290px;flex:none;margin:16px 18px 0;border-radius:20px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#1b1b26,#0b0b10);border:1px solid var(--line)}
+.hero canvas{display:block;width:100%!important;height:100%!important;cursor:grab}
+.v3tools{position:absolute;right:12px;top:12px;display:flex;gap:6px}
+.v3tools button{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:#0009;border:1px solid #ffffff1a;color:#ddd;backdrop-filter:blur(8px)}
+.v3tools button:hover{color:#fff} .v3tools button.on{color:#111;background:#fff}
+.controls{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;gap:14px;padding:10px 14px 10px 10px;border-radius:16px;background:#0b0b10c8;border:1px solid #ffffff14;backdrop-filter:blur(16px)}
+.power{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#1d1d24;border:1px solid var(--line);transition:.3s;flex:none}
+.power.on{background:var(--cur);border-color:transparent;box-shadow:0 0 24px color-mix(in srgb,var(--cur) 70%,transparent);color:#111}
+.power:active{transform:scale(.94)}
+.mode{min-width:0;flex:1}
+.mode b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mode span{font-size:12px;color:var(--muted)}
+.bright{display:flex;align-items:center;gap:10px;width:300px;flex:none;color:var(--muted)}
+
+.page{display:none;flex:1;overflow:auto;padding:22px 22px 26px;min-height:0}
+.page.active{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}}
+h2{font:600 19px "Segoe UI Variable Display","Segoe UI";letter-spacing:-.2px}
+.sub{color:var(--muted);font-size:13px;margin:3px 0 16px}
+h3{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--faint);font-weight:600;margin:20px 0 10px}
+
+/* slider */
+.range{position:relative;flex:1;height:30px;cursor:pointer;touch-action:none}
+.range .track{position:absolute;left:0;right:0;top:12px;height:6px;border-radius:6px;background:#ffffff18}
+.range .fill{position:absolute;left:0;top:12px;height:6px;border-radius:6px;background:var(--cur)}
+.range .knob{position:absolute;top:5px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#fff;box-shadow:0 2px 8px #0007}
+.val{width:44px;text-align:right;font-variant-numeric:tabular-nums;color:var(--text);font-size:13px}
+
+/* color */
+.colorpage{display:grid;grid-template-columns:260px 1fr;gap:28px;align-items:start}
+.wheelwrap{position:relative;width:240px;height:240px}
+#wheel{width:240px;height:240px;border-radius:50%;cursor:crosshair}
+.wknob{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 10px #0008;pointer-events:none}
+.sws{display:flex;flex-wrap:wrap;gap:10px}
+.sw{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 1px #fff3;transition:transform .12s}
+.sw:hover{transform:scale(1.1)}
+.sw.add{display:grid;place-items:center;background:var(--panel2);color:var(--muted);border:1px dashed #fff3;box-shadow:none}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);font-weight:500}
+.btn:hover{background:#ffffff14} .btn.primary{background:var(--text);color:#111;border-color:transparent} .btn.danger:hover{background:#e5484d33;color:#ff8f8f}
+.whites{display:flex;gap:10px}
+.white{flex:1;padding:12px;border-radius:14px;border:1px solid var(--line);text-align:left;font-size:12.5px;color:#222;font-weight:600}
+
+/* animations */
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.search{flex:1;min-width:180px;display:flex;align-items:center;gap:8px;padding:0 12px;height:38px;border-radius:11px;background:var(--panel);border:1px solid var(--line);color:var(--muted)}
+.search input{flex:1;background:none;border:0;outline:0;color:var(--text);-webkit-user-select:text;user-select:text}
+.seg{display:flex;gap:3px;padding:3px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.seg button{padding:6px 12px;border-radius:9px;color:var(--muted);font-size:13px;font-weight:500}
+.seg button.active{background:var(--panel2);color:var(--text)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{padding:6px 12px;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.chip:hover{color:var(--text)} .chip.active{background:var(--text);color:#111;border-color:transparent}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.anim{position:relative;display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:var(--panel);border:1px solid var(--line);text-align:left;transition:.15s}
+.anim:hover{border-color:#ffffff30;transform:translateY(-1px)}
+.anim.active{border-color:var(--cur);box-shadow:0 0 0 1px var(--cur)}
+.anim .sw2{height:46px;background:var(--g);background-size:300% 100%;animation:slide 6s linear infinite}
+.anim:not(:hover):not(.active) .sw2{animation-play-state:paused}
+@keyframes slide{to{background-position:300% 0}}
+.anim .nm{padding:8px 10px;font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:30px}
+.anim .tag{position:absolute;left:8px;top:8px;font-size:10px;font-weight:600;padding:2px 7px;border-radius:99px;background:#000a;color:#fff;letter-spacing:.3px}
+.star{position:absolute;right:6px;bottom:6px;width:24px;height:24px;display:grid;place-items:center;color:var(--faint);border-radius:7px}
+.star:hover{color:var(--text);background:#ffffff10} .star.on{color:#ffd23b}
+.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:16px}
+.tune{position:sticky;bottom:-26px;margin:16px -22px -26px;padding:14px 22px;background:#0d0d12f2;border-top:1px solid var(--line);display:flex;align-items:center;gap:16px;backdrop-filter:blur(12px)}
+.tune .lbl{color:var(--muted);font-size:13px;flex:none}
+
+/* editor */
+.sheet{position:fixed;inset:0;background:#0008;display:none;place-items:center;z-index:20;backdrop-filter:blur(4px)}
+.sheet.open{display:grid;animation:fade .2s}
+.card{width:560px;max-width:92vw;padding:22px;border-radius:20px;background:#15151b;border:1px solid #ffffff1a;box-shadow:0 30px 80px #000a}
+.field{margin-top:16px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:8px;font-weight:600}
+.txt{width:100%;height:38px;padding:0 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);outline:0;-webkit-user-select:text;user-select:text}
+.pal{display:flex;gap:10px;align-items:center}
+.pal .c{position:relative;width:40px;height:40px;border-radius:12px;box-shadow:inset 0 0 0 1px #fff3;overflow:hidden}
+.pal .c input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.pal .c .rm{position:absolute;right:-1px;top:-1px;width:16px;height:16px;border-radius:50%;background:#000c;color:#fff;font-size:11px;display:none;place-items:center;z-index:2}
+.pal .c:hover .rm{display:grid}
+.row2{display:flex;align-items:center;gap:12px}
+.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:22px}
+.actions .grow{flex:1}
+
+/* settings lists */
+.list{border-radius:16px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.item{display:flex;align-items:center;gap:16px;padding:14px 16px;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .t{font-weight:500}.item .d{color:var(--muted);font-size:12.5px}
+.item>div:first-child{flex:1;min-width:0}
+.toggle{width:44px;height:26px;border-radius:99px;background:#3a3a44;position:relative;transition:.25s;flex:none}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.25s cubic-bezier(.2,.8,.2,1)}
+.toggle.on{background:var(--ok)}.toggle.on::after{left:21px}
+select,.num{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:6px 10px;color-scheme:dark;outline:0}
+.num{width:90px;-webkit-user-select:text;user-select:text}
+input[type=time]{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:6px 10px;color-scheme:dark}
+.days{display:flex;gap:4px}
+.days button{width:26px;height:26px;border-radius:50%;font-size:11px;background:var(--panel2);color:var(--muted)}
+.days button.on{background:var(--text);color:#111}
+
+/* synchro */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
+.mcard{padding:18px;border-radius:18px;background:var(--panel);border:1px solid var(--line);text-align:left;display:flex;gap:14px;align-items:flex-start;transition:.15s}
+.mcard:hover{border-color:#ffffff30}
+.mcard.on{border-color:var(--cur);background:color-mix(in srgb,var(--cur) 10%,transparent)}
+.mcard .ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--panel2);flex:none}
+.mcard b{display:block;font-size:15px}.mcard span{font-size:12.5px;color:var(--muted)}
+.countdown{font:600 38px "Segoe UI Variable Display";letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;padding:10px 16px;border-radius:12px;background:#1d1d24;border:1px solid var(--line);transition:.3s;font-size:13px;pointer-events:none;z-index:30}
+.toast.show{transform:translate(-50%,0);opacity:1}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#ffffff18;border-radius:8px}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
+</head>
+<body>
+<div class="app">
+  <header class="titlebar">
+    <div class="brand pywebview-drag-region"><i></i>Lumen</div>
+    <div class="drag pywebview-drag-region"></div>
+    <div class="pill" id="pill"><span class="dot"></span><span id="pilltxt">Searching for the strip…</span></div>
+    <button class="winbtn" onclick="api('minimize')" title="Minimize"><svg width="12" height="12"><path d="M1 6h10" stroke="currentColor" stroke-width="1.3"/></svg></button>
+    <button class="winbtn x" onclick="api('close')" title="Close"><svg width="12" height="12"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.3"/></svg></button>
+  </header>
+
+  <nav class="side" id="nav">
+    <button class="nav active" data-p="color"><span data-ico="palette"></span>Color</button>
+    <button class="nav" data-p="anim"><span data-ico="sparkles"></span>Animations</button>
+    <button class="nav" data-p="sync"><span data-ico="monitor"></span>Sync</button>
+    <button class="nav" data-p="prog"><span data-ico="timer"></span>Schedules</button>
+    <div class="spacer"></div>
+    <button class="nav" data-p="set"><span data-ico="settings"></span>Settings</button>
+    <div class="now">Now playing<b id="nowtxt">—</b></div>
+  </nav>
+
+  <main class="main">
+    <section class="hero" id="view3d">
+      <div class="v3tools"><button id="v3rot" title="Auto-rotate"><span data-ico="rotate"></span></button><button id="v3reset" title="Reset view"><span data-ico="focus"></span></button></div>
+      <div class="controls">
+        <button class="power" id="power" title="On / off (Space)"><span data-ico="power" data-sz="20"></span></button>
+        <div class="mode"><b id="title">On</b><span id="subtitle">—</span></div>
+        <div class="bright"><span data-ico="sun"></span><div class="range" id="bright"></div><span class="val" id="brightv">100 %</span></div>
+      </div>
+    </section>
+
+    <!-- COLOR -->
+    <section class="page active" id="p-color">
+      <div class="colorpage">
+        <div class="wheelwrap"><canvas id="wheel" width="480" height="480"></canvas><div class="wknob" id="wknob"></div></div>
+        <div>
+          <h2>Color</h2><p class="sub">Tap the wheel, or pick a color anywhere on your screen.</p>
+          <button class="btn" id="eyedrop"><span data-ico="pipette"></span>Eyedropper</button>
+          <h3>Whites</h3>
+          <div class="whites">
+            <button class="white" style="background:#ffc58a" data-c="255,170,90">Warm</button>
+            <button class="white" style="background:#ffe2c2" data-c="255,210,160">Soft</button>
+            <button class="white" style="background:#fff6ec" data-c="255,240,225">Neutral</button>
+            <button class="white" style="background:#e9f1ff" data-c="220,232,255">Cool</button>
+          </div>
+          <h3>My colors <span style="text-transform:none;letter-spacing:0;font-weight:400">· right-click to remove</span></h3>
+          <div class="sws" id="favs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ANIMATIONS -->
+    <section class="page" id="p-anim">
+      <div class="toolbar">
+        <div class="search"><span data-ico="search" data-sz="16"></span><input id="q" placeholder="Search animations…"></div>
+        <div class="seg" id="srcSeg">
+          <button data-s="all" class="active">All</button><button data-s="fav">Favorites</button><button data-s="mine">My creations</button><button data-s="strip">Multicolor</button><button data-s="pc">Single color</button>
+        </div>
+        <button class="btn primary" id="create"><span data-ico="plus" data-sz="16"></span>Create</button>
+      </div>
+      <div class="chips" id="groupChips"></div>
+      <div class="grid" id="grid"></div>
+      <div class="tune">
+        <span class="lbl">Speed</span><div class="range" id="speed"></div><span class="val" id="speedv">50 %</span>
+        <button class="btn" id="customize" style="display:none"><span data-ico="sliders" data-sz="16"></span>Customize</button>
+      </div>
+    </section>
+
+    <!-- SYNC -->
+    <section class="page" id="p-sync">
+      <h2>Sync</h2><p class="sub">The strip follows what happens on your PC.</p>
+      <div class="modes">
+        <button class="mcard" id="ambiCard"><div class="ico"><span data-ico="monitor"></span></div><div><b>Screen (Ambilight)</b><span>Your screen's colors spill onto the wall.</span></div></button>
+        <button class="mcard" id="musicCard"><div class="ico"><span data-ico="music"></span></div><div><b>Music</b><span>The strip pulses to your PC's sound.</span></div></button>
+      </div>
+      <div id="ambiOpts">
+        <h3>Screen</h3>
+        <div class="list">
+          <div class="item"><div><div class="t">Display</div><div class="d">The one the strip sits behind</div></div><select id="ambiMon"></select></div>
+          <div class="item"><div><div class="t">Two colors (left / right)</div><div class="d">Sways between the colors of both screen halves</div></div><button class="toggle" id="ambiDual"></button></div>
+          <div class="item"><div><div class="t">Vivid colors</div><div class="d">More saturation</div></div><button class="toggle" id="ambiBoost"></button></div>
+          <div class="item"><div><div class="t">Smoothing</div><div class="d">Snappy ↔ smooth transitions</div></div><div class="range" id="ambiSmooth" style="max-width:220px"></div></div>
+        </div>
+      </div>
+      <div id="musicOpts">
+        <h3>Music</h3>
+        <div class="list"><div class="item"><div><div class="t">Sensitivity</div><div class="d">Higher = reacts to quieter sounds</div></div><div class="range" id="sens" style="max-width:220px"></div></div></div>
+      </div>
+    </section>
+
+    <!-- SCHEDULES -->
+    <section class="page" id="p-prog">
+      <h2>Schedules</h2><p class="sub">Let the strip turn itself on and off.</p>
+      <h3>Turn off in…</h3>
+      <div class="countdown" id="countdown" style="display:none"></div>
+      <div class="chips" id="sleepchips"></div>
+      <h3>Daily schedule</h3>
+      <div class="list" id="scheds"></div>
+      <button class="btn" id="addsched" style="margin-top:10px"><span data-ico="plus" data-sz="16"></span>Add a schedule</button>
+      <h3>Automatic</h3>
+      <div class="list">
+        <div class="item"><div><div class="t">When I shut down the PC</div><div class="d">Turns the strip off</div></div><button class="toggle" id="offShutT"></button></div>
+        <div class="item"><div><div class="t">Sleep</div><div class="d">Off, then back on when the PC wakes up</div></div><button class="toggle" id="offSleepT"></button></div>
+        <div class="item"><div><div class="t">Lock (Windows + L)</div><div class="d">Off, then back on when you unlock</div></div><button class="toggle" id="offLockT"></button></div>
+        <div class="item"><div><div class="t">Other PC online</div><div class="d" id="peersinfo">—</div></div></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="page" id="p-set">
+      <h2>Settings</h2><p class="sub">&nbsp;</p>
+      <div class="list">
+        <div class="item"><div><div class="t">Start with Windows</div><div class="d">Starts quietly next to the clock</div></div><button class="toggle" id="autoT"></button></div>
+        <div class="item"><div><div class="t">Close = keep running next to the clock</div><div class="d">Keeps schedules and auto-off working</div></div><button class="toggle" id="trayT"></button></div>
+      </div>
+      <h3>3D preview</h3>
+      <div class="list">
+        <div class="item"><div><div class="t">Mirror the room</div><div class="d">Swaps left and right (seats, side wall, strip path)</div></div><button class="toggle" id="mirT"></button></div>
+        <div class="item"><div><div class="t">Strip starts at the other end</div><div class="d">Flips the direction of animations in the preview</div></div><button class="toggle" id="revT"></button></div>
+      </div>
+      <h3>Strip</h3>
+      <div class="list">
+        <div class="item"><div><div class="t">Device</div><div class="d" id="devinfo">—</div></div><button class="btn" id="forget">Find another strip</button></div>
+        <div class="item"><div><div class="t">Release the strip</div><div class="d">Lets the other PC or the phone take control</div></div><button class="toggle" id="pauseT"></button></div>
+        <div class="item"><div><div class="t">Number of LEDs</div><div class="d">So multicolor animations span the whole strip</div></div><input class="num" id="ledn" type="number" min="1" max="2000" placeholder="e.g. 150"></div>
+        <div class="item"><div><div class="t">Color order</div><div class="d">Change it if red shows up as green, etc.</div></div><select id="pins"><option>RGB</option><option>RBG</option><option>GRB</option><option>GBR</option><option>BRG</option><option>BGR</option></select></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="sheet" id="sheet"><div class="card">
+  <h2 id="edTitle">New animation</h2><p class="sub" style="margin-bottom:0">The whole strip changes color together (the controller only accepts one color at a time from a PC). For several colors side by side, pick a “Multicolor” animation.</p>
+  <div class="field"><label>Name</label><input class="txt" id="edName" placeholder="My cozy evening"></div>
+  <div class="field"><label>Motion</label><div class="chips" id="edPat" style="margin:0"></div></div>
+  <div class="field"><label>Colors (up to 6)</label><div class="pal" id="edPal"></div></div>
+  <div class="field"><label>Speed</label><div class="row2"><div class="range" id="edSpeed"></div><span class="val" id="edSpeedv"></span></div></div>
+  <div class="field"><label>Effect strength</label><div class="row2"><div class="range" id="edInt"></div><span class="val" id="edIntv"></span></div></div>
+  <div class="actions"><button class="btn danger" id="edDel">Delete</button><span class="grow"></span><button class="btn" id="edCancel">Cancel</button><button class="btn primary" id="edSave">Save</button></div>
+</div></div>
+<div class="sheet" id="ctl"><div class="card" style="width:440px">
+  <h2 id="ctlTitle">Strip in use</h2><p class="sub" id="ctlText" style="margin:8px 0 0"></p>
+  <div class="actions"><button class="btn" id="ctlNo">Not now</button><button class="btn primary" id="ctlYes">Take control</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+let S=null;
+const api=(m,...a)=>window.pywebview&&window.pywebview.api[m](...a);
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)};
+const hex=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+const unhex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function throttle(fn,ms){let last=0,t=null,args;return(...a)=>{args=a;const now=performance.now();if(now-last>=ms){last=now;fn(...args)}else{clearTimeout(t);t=setTimeout(()=>{last=performance.now();fn(...args)},ms-(now-last))}}}
+
+/* ---------- icons ---------- */
+const ICO={
+palette:'<circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c.9 0 1.7-.8 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.8-1.7 1.7-1.7h2a5.6 5.6 0 0 0 5.4-5.5C22 6 17.5 2 12 2z"/>',
+sparkles:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/>',
+settings:'<path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.8l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.8v-.4a2 2 0 0 1 1-1.8l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+power:'<path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/>',
+pipette:'<path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+star:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+sliders:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+x:'<path d="M18 6 6 18M6 6l12 12"/>',
+rotate:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+focus:'<circle cx="12" cy="12" r="3"/><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/>'};
+const icon=(n,sz=18,fill='none')=>`<svg class="ic" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICO[n]||''}</svg>`;
+document.querySelectorAll('[data-ico]').forEach(e=>e.innerHTML=icon(e.dataset.ico,+(e.dataset.sz||18)));
+
+/* ---------- navigation ---------- */
+$('#nav').onclick=e=>{const b=e.target.closest('.nav');if(!b)return;document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(p=>{p.classList.toggle('active',p.id==='p-'+b.dataset.p);p.scrollTop=0})};
+
+/* ---------- sliders ---------- */
+function range(el,get,set,min=0){el.innerHTML='<div class="track"></div><div class="fill"></div><div class="knob"></div>';const f=el.querySelector('.fill'),k=el.querySelector('.knob');
+  const upd=v=>{f.style.width=v+'%';k.style.left=v+'%'};
+  const move=e=>{const r=el.getBoundingClientRect();const v=Math.round(Math.max(min,Math.min(100,(e.clientX-r.left)/r.width*100)));upd(v);set(v)};
+  el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);move(e);el.onpointermove=move});el.addEventListener('pointerup',()=>el.onpointermove=null);
+  el.addEventListener('wheel',e=>{e.preventDefault();const v=Math.max(min,Math.min(100,get()+(e.deltaY<0?5:-5)));upd(v);set(v)},{passive:false});return upd}
+const sendBright=throttle(v=>api('brightness',v),60), sendSpeed=throttle(v=>api('speed',v),80);
+const updB=range($('#bright'),()=>S.brightness,v=>{S.brightness=v;$('#brightv').textContent=v+' %';sendBright(v)},1);
+const updS=range($('#speed'),()=>S.speed,v=>{S.speed=v;$('#speedv').textContent=v+' %';sendSpeed(v)});
+const updSe=range($('#sens'),()=>S.music_sensitivity,v=>{S.music_sensitivity=v;api('music_sensitivity',v)},5);
+const updAS=range($('#ambiSmooth'),()=>S.ambi_smooth,v=>{S.ambi_smooth=v;api('ambi_opt','ambi_smooth',v)});
+$('#power').onclick=()=>{S.power=!S.power;api('power',S.power);render()};
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!['INPUT','SELECT'].includes(e.target.tagName)&&!$('#sheet').classList.contains('open')){e.preventDefault();$('#power').click()}});
+
+/* ---------- color ---------- */
+function hsv2rgb(h,s,v){const f=n=>{const k=(n+h/60)%6;return v-v*s*Math.max(Math.min(k,4-k,1),0)};return[f(5),f(3),f(1)].map(x=>Math.round(x*255))}
+function rgb2hsv(r,g,b){r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m;let h=0;if(d){h=M===r?((g-b)/d)%6:M===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,M?d/M:0,M]}
+const W=$('#wheel'),ctx=W.getContext('2d');
+(function(){const n=W.width,R=n/2,img=ctx.createImageData(n,n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const dx=x-R,dy=y-R,d=Math.hypot(dx,dy),i=(y*n+x)*4;if(d>R)continue;const h=(Math.atan2(dy,dx)*180/Math.PI+450)%360;const[r,g,b]=hsv2rgb(h,Math.min(1,d/R),1);img.data.set([r,g,b,d>R-1.5?Math.round((R-d)/1.5*255):255],i)}ctx.putImageData(img,0,0)})();
+function placeKnob(rgb){const[h,s]=rgb2hsv(...rgb),a=(h-90)*Math.PI/180,R=120;$('#wknob').style.left=(R+Math.cos(a)*s*R)+'px';$('#wknob').style.top=(R+Math.sin(a)*s*R)+'px';$('#wknob').style.background=hex(rgb)}
+const sendColor=throttle(rgb=>api('color',...rgb),45);
+function useColor(rgb,send=true){S.color=rgb;S.effect=null;S.soft_fx=null;S.ambi=false;S.music=false;S.power=true;placeKnob(rgb);if(send)sendColor(rgb);renderMeta()}
+function pickAt(e){const r=W.getBoundingClientRect(),R=r.width/2,dx=e.clientX-r.left-R,dy=e.clientY-r.top-R;useColor(hsv2rgb((Math.atan2(dy,dx)*180/Math.PI+450)%360,Math.min(1,Math.hypot(dx,dy)/R),1))}
+W.addEventListener('pointerdown',e=>{W.setPointerCapture(e.pointerId);pickAt(e);W.onpointermove=pickAt});W.addEventListener('pointerup',()=>{W.onpointermove=null});
+$('#eyedrop').onclick=async()=>{if(!window.EyeDropper)return toast('Eyedropper unavailable');try{const r=await new EyeDropper().open();useColor(unhex(r.sRGBHex));api('color',...S.color)}catch(e){}};
+document.querySelectorAll('.white').forEach(b=>b.onclick=()=>{const c=b.dataset.c.split(',').map(Number);useColor(c);api('color',...c)});
+function renderFavs(){const box=$('#favs');box.innerHTML='';S.favorites.forEach((c,i)=>{const b=document.createElement('button');b.className='sw';b.style.background=hex(c);b.onclick=()=>{useColor(c);api('color',...c)};b.oncontextmenu=e=>{e.preventDefault();S.favorites.splice(i,1);api('favorites',S.favorites);renderFavs()};box.appendChild(b)});const a=document.createElement('button');a.className='sw add';a.innerHTML=icon('plus',16);a.title='Add the current color';a.onclick=()=>{S.favorites.push([...S.color]);api('favorites',S.favorites);renderFavs();toast('Color added')};box.appendChild(a)}
+
+/* ---------- animation catalog ---------- */
+const R_='#ff3b3b',G_='#2ee66b',B_='#3b6bff',Y_='#ffd23b',C_='#3be6ff',M_='#c03bff',W_='#ffffff';
+const KW=[['7-Color',[R_,Y_,G_,C_,B_,M_]],['6-Color',[R_,Y_,G_,C_,B_]],['R-G-B',[R_,G_,B_]],['Y-C-M',[Y_,C_,M_]],['Red',[R_]],['Green',[G_]],['Blue',[B_]],['Yellow',[Y_]],['Cyan',[C_]],['Purple',[M_]],['White',[W_]],['W-',[W_]],['R-',[R_]],['G-',[G_]],['B-',[B_]],['Y-',[Y_]],['C-',[C_]],['P-',[M_]]];
+function colsFor(name){const n=name.toLowerCase();let c=[];for(const[k,v]of KW)if(n.includes(k.toLowerCase()))c=c.concat(v);if(!c.length)c=[R_,Y_,G_,C_,B_,M_];if(c.length===1)c=[c[0],'#111',c[0]];return c}
+const SCOLS={1:['#ff4d00','#ffb347'],2:['#ff5e3a','#6a1b9a'],3:['#ff3b9a','#ffd23b','#3be6ff'],4:['#ff8a00','#5a2a00'],5:['#111','#ff3b3b','#3be6ff','#ffd23b'],6:[R_,Y_,G_,B_,M_],7:['#ff3b9a','#c03bff'],8:['#0a1a4a','#ffffff','#0a1a4a'],9:['#ff3b6b','#a03bff'],10:[M_,C_,Y_,R_],11:[R_,Y_,G_,C_,B_,M_],12:['#1a2a6a','#ff8a3b'],13:[R_,G_,'#ffd27a'],14:[C_,B_,M_],15:['#1a0a3a','#ff6a3b'],16:['#003cff','#00e6c8'],17:['#14a01e','#5ac814'],18:['#ffe0b0','#ffb070'],19:['#ffffff','#cfe6ff'],20:[W_,C_,M_,Y_],21:['#ffd0e0','#d0e0ff'],22:['#ffffff','#ffd0e0'],23:['#ffffff','#a0d8ff'],24:['#8c0c00','#ff9614'],25:['#0a1450','#ffffff','#0a1450'],26:['#ff003c','#ff3ca0'],27:['#ff5000','#7800c8'],28:[R_,'#111',R_]};
+let ALL=[], FX=[], FXNAME={}, PATS=[];
+// key: m:<code> (strip), f:<key> (Lumen), c:<id> (creation)
+async function loadCatalog(){
+  const [pix,soft,pats]=await Promise.all([api('pixel_catalog'),api('effects_catalog'),api('patterns')]);PATS=pats;
+  ALL=[];FX=[];
+  const sc=pix.scenes.map(([c,n])=>[1000+c,n,SCOLS[c]||[R_,G_,B_]]);FX.push(['Scenes',sc]);
+  sc.forEach(([c,n,cols])=>ALL.push({key:'m:'+c,code:c,name:n,cols,src:'strip',group:'Scenes'}));
+  pix.groups.forEach(g=>{const it=g.items.map(([c,n])=>[c,n,colsFor(n)]);FX.push([g.name,it]);it.forEach(([c,n,cols])=>ALL.push({key:'m:'+c,code:c,name:n,cols,src:'strip',group:g.name}))});
+  soft.forEach(e=>ALL.push({key:'f:'+e.key,fx:e.key,name:e.name,cols:e.cols,src:'pc',group:e.cat,usesColor:!e.cols}));
+  FXNAME=Object.fromEntries(FX.flatMap(g=>g[1]).map(([c,n])=>[c,n]));window.FX=FX;window.FXNAME=FXNAME;
+  renderAnims();
+}
+function mineList(){return (S.custom_fx||[]).map(c=>({key:'c:'+c.id,id:c.id,name:c.name||'Untitled',cols:c.colors,src:'mine',group:'My creations',item:c}))}
+let src='all',grp=null;
+$('#srcSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;src=b.dataset.s;grp=null;document.querySelectorAll('#srcSeg button').forEach(x=>x.classList.toggle('active',x===b));renderAnims()};
+$('#q').oninput=()=>renderAnims();
+function activeKey(){if(!S)return null;if(S.effect!=null)return 'm:'+S.effect;if(S.soft_fx&&S.soft_fx.startsWith('custom:'))return 'c:'+S.soft_fx.slice(7);if(S.soft_fx&&S.soft_fx!=='preview')return 'f:'+S.soft_fx;return null}
+function playAnim(a){S.power=true;S.ambi=false;S.music=false;
+  if(a.src==='strip'){S.effect=a.code;S.soft_fx=null;api('effect',a.code)}
+  else if(a.src==='mine'){S.effect=null;S.soft_fx='custom:'+a.id;api('soft_fx','custom:'+a.id)}
+  else{S.effect=null;S.soft_fx=a.fx;api('soft_fx',a.fx)}
+  renderAnims();renderMeta()}
+function renderAnims(){
+  if(!S)return;const q=$('#q').value.trim().toLowerCase();const favs=new Set(S.fav_anims||[]);
+  let list=[...mineList(),...ALL];
+  if(src==='fav')list=list.filter(a=>favs.has(a.key));else if(src!=='all')list=list.filter(a=>a.src===src);
+  const groups=[...new Set(list.map(a=>a.group))];
+  const gc=$('#groupChips');gc.innerHTML='';
+  if((src==='strip'||src==='pc')&&groups.length>1){[['Tout',null],...groups.map(g=>[g,g])].forEach(([l,g])=>{const b=document.createElement('button');b.className='chip'+(grp===g?' active':'');b.textContent=l;b.onclick=()=>{grp=g;renderAnims()};gc.appendChild(b)})}
+  if(grp)list=list.filter(a=>a.group===grp);
+  if(q)list=list.filter(a=>a.name.toLowerCase().includes(q)||a.group.toLowerCase().includes(q));
+  const box=$('#grid');box.innerHTML='';const act=activeKey();
+  if(!list.length){box.innerHTML=`<div class="empty" style="grid-column:1/-1">${src==='fav'?'Tap the star on an animation to find it here.':src==='mine'?'Make your first animation with the “Create” button.':'No animation found.'}</div>`}
+  const TAG={strip:'MULTICOLOR',pc:'1 COLOR',mine:'1 COLOR'};
+  for(const a of list.slice(0,400)){const cols=a.usesColor?[hex(S.color),'#111',hex(S.color)]:a.cols;const el=document.createElement('button');el.className='anim'+(a.key===act?' active':'');
+    el.innerHTML=`<div class="sw2" style="--g:linear-gradient(90deg,${[...cols,...cols,cols[0]].join(',')})"></div><span class="tag">${TAG[a.src]}</span><div class="nm" title="${a.name}">${a.name}</div><span class="star${favs.has(a.key)?' on':''}" title="Favorite">${icon('star',15,favs.has(a.key)?'currentColor':'none')}</span>`;
+    el.onclick=e=>{if(e.target.closest('.star')){favs.has(a.key)?favs.delete(a.key):favs.add(a.key);S.fav_anims=[...favs];api('fav_anims',S.fav_anims);renderAnims();return}playAnim(a)};
+    el.ondblclick=()=>{if(a.src!=='strip')openEditor(a)};
+    box.appendChild(el)}
+  const cur=[...mineList(),...ALL].find(a=>a.key===act);
+  $('#customize').style.display=cur&&cur.src!=='strip'?'':'none';$('#customize').onclick=()=>cur&&openEditor(cur);
+}
+
+/* ---------- animation editor ---------- */
+let ED=null;
+const edSpeed=range($('#edSpeed'),()=>ED.speed,v=>{ED.speed=v;$('#edSpeedv').textContent=v+' %';preview()});
+const edInt=range($('#edInt'),()=>ED.intensity,v=>{ED.intensity=v;$('#edIntv').textContent=v+' %';preview()});
+const preview=throttle(()=>ED&&api('custom_preview',{...ED}),120);
+let ED_PREV=null;
+async function openEditor(a){
+  ED_PREV=activeKey();
+  if(a&&a.src==='mine')ED={...a.item};
+  else if(a){const pat=await api('builtin_pattern',a.fx);ED={id:'',name:a.name+' (custom)',pattern:pat,colors:(a.usesColor?[hex(S.color)]:a.cols.filter(c=>!['#000','#111'].includes(c))).slice(0,6),speed:S.speed,intensity:70}}
+  else ED={id:'',name:'',pattern:'fondu',colors:[hex(S.color),'#3b6bff'],speed:50,intensity:70};
+  if(!ED.colors.length)ED.colors=['#ff3b3b'];
+  $('#edTitle').textContent=ED.id?'Edit animation':'New animation';$('#edDel').style.display=ED.id?'':'none';$('#edName').value=ED.name;
+  edSpeed(ED.speed);$('#edSpeedv').textContent=ED.speed+' %';edInt(ED.intensity);$('#edIntv').textContent=ED.intensity+' %';
+  renderEd();$('#sheet').classList.add('open');preview()}
+function renderEd(){
+  const pc=$('#edPat');pc.innerHTML='';PATS.forEach(p=>{const b=document.createElement('button');b.className='chip'+(ED.pattern===p.key?' active':'');b.textContent=p.name;b.onclick=()=>{ED.pattern=p.key;renderEd();preview()};pc.appendChild(b)});
+  const pal=$('#edPal');pal.innerHTML='';ED.colors.forEach((c,i)=>{const d=document.createElement('div');d.className='c';d.style.background=c;d.innerHTML=`<input type="color" value="${c}"><span class="rm">×</span>`;
+    d.querySelector('input').oninput=e=>{ED.colors[i]=e.target.value;d.style.background=e.target.value;preview()};
+    d.querySelector('.rm').onclick=e=>{e.stopPropagation();if(ED.colors.length>1){ED.colors.splice(i,1);renderEd();preview()}};pal.appendChild(d)});
+  if(ED.colors.length<6){const b=document.createElement('button');b.className='sw add';b.style.width=b.style.height='40px';b.style.borderRadius='12px';b.innerHTML=icon('plus',16);b.onclick=()=>{ED.colors.push(hex(hsv2rgb(Math.random()*360,1,1)));renderEd();preview()};pal.appendChild(b)}}
+const closeEd=()=>{$('#sheet').classList.remove('open');ED=null};
+$('#edCancel').onclick=()=>{const k=ED_PREV;closeEd();const a=k&&[...mineList(),...ALL].find(x=>x.key===k);if(a)playAnim(a);else{useColor(S.color,false);api('color',...S.color)}};
+$('#edSave').onclick=async()=>{ED.name=$('#edName').value.trim()||'My animation';const id=await api('custom_save',{...ED});closeEd();S.soft_fx='custom:'+id;S.effect=null;toast('Animation saved');src='mine';document.querySelectorAll('#srcSeg button').forEach(x=>x.classList.toggle('active',x.dataset.s==='mine'))};
+$('#edDel').onclick=()=>{api('custom_delete',ED.id);S.custom_fx=(S.custom_fx||[]).filter(c=>c.id!==ED.id);closeEd();renderAnims();toast('Animation deleted')};
+$('#create').onclick=()=>openEditor(null);
+$('#sheet').onclick=e=>{if(e.target.id==='sheet')$('#edCancel').click()};
+
+/* ---------- sync ---------- */
+$('#ambiCard').onclick=async()=>{const on=!S.ambi;if(on&&S.music){await api('music',false);S.music=false}const ok=await api('ambilight',on);if(on&&ok===false)return toast('Screen capture unavailable');S.ambi=on;render()};
+$('#musicCard').onclick=async()=>{const on=!S.music;if(on&&S.ambi){await api('ambilight',false);S.ambi=false}const ok=await api('music',on);if(on&&ok===false)return toast('Audio capture unavailable');S.music=on;render()};
+$('#ambiDual').onclick=()=>{S.ambi_dual=S.ambi_dual===false;api('ambi_opt','ambi_dual',S.ambi_dual);render()};
+$('#ambiBoost').onclick=()=>{S.ambi_boost=!S.ambi_boost;api('ambi_opt','ambi_boost',S.ambi_boost);render()};
+$('#ambiMon').onchange=e=>api('ambi_opt','ambi_monitor',+e.target.value);
+
+/* ---------- schedules ---------- */
+[[15,'15 min'],[30,'30 min'],[60,'1 h'],[120,'2 h'],[0,'Cancel']].forEach(([m,l])=>{const b=document.createElement('button');b.className='chip';b.textContent=l;b.onclick=()=>{api('sleep',m);toast(m?`Turning off in ${l}`:'Timer cancelled')};$('#sleepchips').appendChild(b)});
+const DAYS=['M','T','W','T','F','S','S'],ACTIONS=[['on','Turn on'],['off','Turn off'],['reveil','Sunrise wake-up']];
+const saveScheds=()=>api('schedules',S.schedules);
+function renderScheds(){const box=$('#scheds');box.innerHTML='';if(!S.schedules.length)box.innerHTML='<div class="item"><div><div class="d">No schedule yet. E.g. “Sunrise wake-up” at 7:00 on weekdays.</div></div></div>';
+  S.schedules.forEach((s,i)=>{const r=document.createElement('div');r.className='item';r.innerHTML=`<input type="time" value="${s.time}"><select>${ACTIONS.map(([v,l])=>`<option value="${v}" ${v===s.action?'selected':''}>${l}</option>`).join('')}</select><div class="days" style="flex:1">${DAYS.map((d,j)=>`<button class="${(s.days||[0,1,2,3,4,5,6]).includes(j)?'on':''}">${d}</button>`).join('')}</div><button class="toggle ${s.enabled!==false?'on':''}"></button><button class="winbtn" title="Delete">${icon('x',15)}</button>`;
+    const [t,sel]=r.querySelectorAll('input,select');t.onchange=e=>{s.time=e.target.value;saveScheds()};sel.onchange=e=>{s.action=e.target.value;saveScheds()};
+    r.querySelectorAll('.days button').forEach((b,j)=>b.onclick=()=>{let d=s.days||[0,1,2,3,4,5,6];d=d.includes(j)?d.filter(x=>x!==j):[...d,j].sort();s.days=d;saveScheds();renderScheds()});
+    r.querySelector('.toggle').onclick=()=>{s.enabled=s.enabled===false;saveScheds();renderScheds()};r.querySelector('.winbtn').onclick=()=>{S.schedules.splice(i,1);saveScheds();renderScheds()};box.appendChild(r)})}
+$('#addsched').onclick=()=>{S.schedules.push({time:'07:00',action:'reveil',days:[0,1,2,3,4],enabled:true});saveScheds();renderScheds()};
+const tog=(id,key)=>{$(id).onclick=()=>{S[key]=!(S[key]!==false);api('opt',key,S[key]);render()}};
+tog('#offShutT','off_on_shutdown');tog('#offSleepT','off_on_sleep');tog('#offLockT','off_on_lock');
+
+/* ---------- settings ---------- */
+$('#autoT').onclick=()=>{S.autostart=!S.autostart;api('autostart',S.autostart);render()};
+$('#trayT').onclick=()=>{S.close_to_tray=!S.close_to_tray;api('close_to_tray',S.close_to_tray);render()};
+$('#pauseT').onclick=()=>{S.paused=!S.paused;api('pause',S.paused);render()};
+const LAY=JSON.parse(localStorage.getItem('layout')||'{"mirror":false,"reverse":false}');
+const applyLayout=()=>{localStorage.setItem('layout',JSON.stringify(LAY));$('#mirT').classList.toggle('on',LAY.mirror);$('#revT').classList.toggle('on',LAY.reverse);window.v3&&window.v3.setLayout(LAY)};
+$('#mirT').onclick=()=>{LAY.mirror=!LAY.mirror;applyLayout()};$('#revT').onclick=()=>{LAY.reverse=!LAY.reverse;applyLayout()};
+window.addEventListener('v3ready',applyLayout);applyLayout();
+$('#forget').onclick=()=>{api('forget_device');toast('Searching for a strip…')};
+$('#ledn').onchange=e=>{const n=+e.target.value;if(n>0){api('led_count',n);toast(`${n} LEDs saved`)}};
+$('#pins').onchange=e=>{api('pin_order',e.target.value);toast('Color order: '+e.target.value)};
+
+/* ---------- control between two PCs ---------- */
+let ctlDismissed=null;
+function renderCtl(){
+  const box=$('#ctl');let mode=null;
+  if(S.taken_by)mode='taken';else if(S.holder&&S.status!=='connected'&&ctlDismissed!==S.holder)mode='ask';
+  box.classList.toggle('open',!!mode);if(!mode)return;
+  if(mode==='taken'){$('#ctlTitle').textContent='Control taken';$('#ctlText').textContent=`${S.taken_by} took control of the strip. You can take it back whenever you like.`;$('#ctlYes').textContent='Take it back';$('#ctlNo').textContent='OK'}
+  else{$('#ctlTitle').textContent='Strip in use';$('#ctlText').textContent=`${S.holder} is controlling the strip right now. Take control? ${S.holder} will be told that you took over.`;$('#ctlYes').textContent='Take control';$('#ctlNo').textContent='Not now'}
+  box.dataset.mode=mode}
+$('#ctlYes').onclick=()=>{api('take_control');S.taken_by=null;ctlDismissed=S.holder;$('#ctl').classList.remove('open');toast('Taking control…')};
+$('#ctlNo').onclick=()=>{if($('#ctl').dataset.mode==='taken'){api('dismiss_taken');S.taken_by=null}else ctlDismissed=S.holder;$('#ctl').classList.remove('open')};
+
+/* ---------- render ---------- */
+const ST={connected:'Connected',searching:'Searching for the strip…',connecting:'Connecting…',error:'Bluetooth error',idle:'…',paused:'Strip released'};
+function modeName(){if(!S.power)return['Off','Press the button to turn on'];if(S.music)return['Music','Synced to sound'];if(S.ambi)return['Ambilight','Synced to the screen'];
+  const k=activeKey();const a=k&&[...mineList(),...ALL].find(x=>x.key===k);if(a)return[a.name,{strip:'Multicolor animation',pc:'Single-color animation',mine:'My creation'}[a.src]];
+  if(S.soft_fx==='preview')return['Preview','Editing'];return['Color',hex(S.color).toUpperCase()]}
+function renderMeta(){const[t,s]=modeName();$('#title').textContent=t;$('#subtitle').textContent=s;$('#nowtxt').textContent=t;$('#power').classList.toggle('on',S.power);
+  const c=S.power&&(S.effect==null&&!S.soft_fx&&!S.ambi&&!S.music)?S.color:[255,160,80];document.documentElement.style.setProperty('--cur',hex(c))}
+function render(){if(!S)return;renderMeta();placeKnob(S.color);updB(S.brightness);$('#brightv').textContent=S.brightness+' %';updS(S.speed);$('#speedv').textContent=S.speed+' %';updSe(S.music_sensitivity);updAS(S.ambi_smooth);
+  $('#ambiCard').classList.toggle('on',!!S.ambi);$('#musicCard').classList.toggle('on',!!S.music);$('#ambiDual').classList.toggle('on',S.ambi_dual!==false);$('#ambiBoost').classList.toggle('on',!!S.ambi_boost);$('#ambiMon').value=S.ambi_monitor;
+  $('#offShutT').classList.toggle('on',S.off_on_shutdown!==false);$('#offSleepT').classList.toggle('on',S.off_on_sleep!==false);$('#offLockT').classList.toggle('on',S.off_on_lock!==false);
+  $('#peersinfo').textContent=(S.peers&&S.peers.length)?`${S.peers.join(', ')} is on: the strip stays on when this PC shuts down or locks`:'None: this PC turns the strip off when it leaves';
+  $('#autoT').classList.toggle('on',!!S.autostart);$('#trayT').classList.toggle('on',!!S.close_to_tray);$('#pauseT').classList.toggle('on',!!S.paused);
+  if(document.activeElement!==$('#ledn'))$('#ledn').value=S.led_count||'';$('#pins').value=S.pin_order||'RGB';
+  $('#pill').className='pill '+S.status;$('#pilltxt').textContent=S.status==='connected'?`Connected · ${S.devname||'strip'}`:S.taken_by?`Controlled by ${S.taken_by}`:S.holder?`Controlled by ${S.holder}`:(S.detail&&S.status!=='connecting'?S.detail:ST[S.status]);
+  $('#devinfo').textContent=S.devaddr?`${S.devname||'Strip'} · ${S.devaddr}`:'No strip remembered yet';
+  const cd=$('#countdown');if(S.sleep_left>0){cd.style.display='';cd.textContent=`${Math.floor(S.sleep_left/60)}:${String(S.sleep_left%60).padStart(2,'0')}`}else cd.style.display='none';
+  renderAnims();renderCtl()}
+let first=true,tick;
+window.onState=st=>{S=Object.assign(S||{},st);render();if(first){renderFavs();renderScheds();first=false}else if(!$('#p-prog').contains(document.activeElement))renderScheds();
+  clearInterval(tick);if(S.sleep_left>0)tick=setInterval(()=>{if(S.sleep_left>0){S.sleep_left--;render()}},1000)};
+window.addEventListener('pywebviewready',async()=>{const st=await api('get_state');S=st;await loadCatalog();const mons=await api('monitors');$('#ambiMon').innerHTML=mons.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');window.onState(st)});
+</script>
+<script src="ledsim.js"></script>
+<script type="module">
+import { createScene, LED_COUNT } from './scene3d.js';
+const host = document.getElementById('view3d');
+let v3; try { v3 = createScene(host); window.v3 = v3; window.dispatchEvent(new Event('v3ready')); } catch (e) { console.error(e); }
+if (v3) {
+  let L = null; const t0 = performance.now();
+  document.getElementById('v3rot').onclick = e => { const b = e.currentTarget; b.classList.toggle('on'); v3.setAutoRotate(b.classList.contains('on')); };
+  document.getElementById('v3reset').onclick = () => v3.resetView();
+  const poll = async () => { try { if (window.pywebview) L = await window.pywebview.api.live(); } catch (e) {} setTimeout(poll, 90); };
+  if (window.pywebview && window.pywebview.api && window.pywebview.api.live) poll(); else window.addEventListener('pywebviewready', poll, { once: true });
+  const sim = () => {
+    requestAnimationFrame(sim); if (!L) return;
+    const t = (performance.now() - t0) / 1000; let desc;
+    if (!L.power) desc = { kind: 'off' };
+    else if (L.effect != null && !L.dynamic) {
+      const grp = (window.FX || []).flatMap(g => g[1]).find(x => x[0] === L.effect);
+      desc = { kind: L.effect >= 1000 ? 'scene' : 'mode', name: (window.FXNAME || {})[L.effect] || '', cols: grp ? grp[2] : null };
+    } else desc = { kind: 'uniform', color: L.live.map(v => v * (L.dynamic ? 1 : L.brightness / 100)) };
+    v3.setLeds(window.simulateStrip(desc, t, LED_COUNT, L.speed, desc.kind === 'uniform' ? 100 : L.brightness));
+  };
+  sim();
+}
+</script>
+</body>
+</html>
