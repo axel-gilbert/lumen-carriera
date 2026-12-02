@@ -267,6 +267,9 @@ input[type=time]{background:var(--panel2);border:1px solid var(--line);color:var
         <div class="item"><div><div class="t">Start with Windows</div><div class="d">Starts quietly next to the clock</div></div><button class="toggle" id="autoT"></button></div>
         <div class="item"><div><div class="t">Close = keep running next to the clock</div><div class="d">Keeps schedules and auto-off working</div></div><button class="toggle" id="trayT"></button></div>
       </div>
+      <div class="list" style="margin-top:10px">
+        <div class="item"><div><div class="t">Automatic updates</div><div class="d" id="verinfo">—</div></div><button class="toggle" id="updT"></button></div>
+      </div>
       <h3>3D preview</h3>
       <div class="list">
         <div class="item"><div><div class="t">Mirror the room</div><div class="d">Swaps left and right (seats, side wall, strip path)</div></div><button class="toggle" id="mirT"></button></div>
@@ -456,6 +459,7 @@ const tog=(id,key)=>{$(id).onclick=()=>{S[key]=!(S[key]!==false);api('opt',key,S
 tog('#offShutT','off_on_shutdown');tog('#offSleepT','off_on_sleep');tog('#offLockT','off_on_lock');
 
 /* ---------- settings ---------- */
+$('#updT').onclick=()=>{S.auto_update=S.auto_update===false;api('opt','auto_update',S.auto_update);render()};
 $('#autoT').onclick=()=>{S.autostart=!S.autostart;api('autostart',S.autostart);render()};
 $('#trayT').onclick=()=>{S.close_to_tray=!S.close_to_tray;api('close_to_tray',S.close_to_tray);render()};
 $('#pauseT').onclick=()=>{S.paused=!S.paused;api('pause',S.paused);render()};
@@ -490,7 +494,7 @@ function render(){if(!S)return;renderMeta();placeKnob(S.color);updB(S.brightness
   $('#ambiCard').classList.toggle('on',!!S.ambi);$('#musicCard').classList.toggle('on',!!S.music);$('#ambiDual').classList.toggle('on',S.ambi_dual!==false);$('#ambiBoost').classList.toggle('on',!!S.ambi_boost);$('#ambiMon').value=S.ambi_monitor;
   $('#offShutT').classList.toggle('on',S.off_on_shutdown!==false);$('#offSleepT').classList.toggle('on',S.off_on_sleep!==false);$('#offLockT').classList.toggle('on',S.off_on_lock!==false);
   $('#peersinfo').textContent=(S.peers&&S.peers.length)?`${S.peers.join(', ')} is on: the strip stays on when this PC shuts down or locks`:'None: this PC turns the strip off when it leaves';
-  $('#autoT').classList.toggle('on',!!S.autostart);$('#trayT').classList.toggle('on',!!S.close_to_tray);$('#pauseT').classList.toggle('on',!!S.paused);
+  $('#autoT').classList.toggle('on',!!S.autostart);$('#updT').classList.toggle('on',S.auto_update!==false);$('#verinfo').textContent=S.update_msg||`Version ${S.version||'dev'} · installs new versions from GitHub on its own`;if(S.update_msg&&S.update_msg!==window._lastUpd){window._lastUpd=S.update_msg;toast(S.update_msg)}$('#trayT').classList.toggle('on',!!S.close_to_tray);$('#pauseT').classList.toggle('on',!!S.paused);
   if(document.activeElement!==$('#ledn'))$('#ledn').value=S.led_count||'';$('#pins').value=S.pin_order||'RGB';
   $('#pill').className='pill '+S.status;$('#pilltxt').textContent=S.status==='connected'?`Connected · ${S.devname||'strip'}`:S.taken_by?`Controlled by ${S.taken_by}`:S.holder?`Controlled by ${S.holder}`:(S.detail&&S.status!=='connecting'?S.detail:ST[S.status]);
   $('#devinfo').textContent=S.devaddr?`${S.devname||'Strip'} · ${S.devaddr}`:'No strip remembered yet';

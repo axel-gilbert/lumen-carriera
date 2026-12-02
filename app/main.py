@@ -2,7 +2,7 @@
 import json, os, sys, threading, time, logging, colorsys, math
 import webview
 from ble import LedController, Proto
-import fx, power, peers
+import fx, power, peers, updater
 
 APP_NAME = "Lumen"
 DATA_DIR = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), APP_NAME)
@@ -33,7 +33,7 @@ DEFAULTS = {
     "favorites": [[255, 160, 80], [255, 255, 255], [255, 40, 90], [60, 120, 255], [0, 220, 170], [170, 70, 255]],
     "schedules": [], "close_to_tray": True, "autostart": False, "music_sensitivity": 60,
     "custom_fx": [], "fav_anims": [], "led_count": 150, "pin_order": "RGB",
-    "soft_fx": None, "off_on_shutdown": True, "off_on_sleep": True, "off_on_lock": True,
+    "soft_fx": None, "off_on_shutdown": True, "off_on_sleep": True, "off_on_lock": True, "auto_update": True,
     "ambi_monitor": 1, "ambi_smooth": 55, "ambi_boost": True, "ambi_dual": True,
 }
 
@@ -91,6 +91,9 @@ class App:
         threading.Thread(target=self._scheduler_loop, daemon=True).start()
         self.taken_by = None
         self.peers = peers.Peers(on_change=lambda: self.push(), on_takeover=self._on_takeover)
+        self.update_msg = None
+        self.updater = updater.Updater(enabled=lambda: self.state["auto_update"],
+                                       on_status=self._on_update_status, before_install=self.state.save_now)
         try:
             power.watch(self._on_shutdown, self._on_suspend, self._on_resume, self._on_lock, self._on_unlock)
         except Exception:
@@ -142,7 +145,7 @@ class App:
                  music=self._music is not None,
                  ambi=bool(self._runner and self._runner["kind"] == "ambi"),
                  soft_fx=self._runner["key"] if self._runner and self._runner["kind"] == "fx" else None,
-                 paused=self.led.paused, taken_by=self.taken_by,
+                 paused=self.led.paused, taken_by=self.taken_by, version=updater.VERSION, update_msg=self.update_msg,
                  holder=(self.peers.holder() or (None, None))[1] if getattr(self, "peers", None) else None, peers=self.peers.others_online() if getattr(self, "peers", None) else [], live=list(getattr(self, 'live', d['color'])),
                  sleep_left=max(0, int(self.sleep_at - time.time())) if self.sleep_at else 0,
                  scenes={k: v["label"] for k, v in SCENES.items()})
@@ -340,6 +343,10 @@ class App:
     def _on_unlock(self):
         log.info("session unlocked")
         self._lights_back("lock")
+
+    def _on_update_status(self, msg):
+        self.update_msg = msg
+        self.push()
 
     def _on_takeover(self, name):
         """Another PC asked for the strip: release it and tell the user who took it."""
@@ -706,7 +713,7 @@ class Api:
     def take_control(self): self._app.take_control()
     def dismiss_taken(self): self._app.taken_by = None; self._app.push()
     def opt(self, k, v):
-        if k in ("off_on_shutdown", "off_on_sleep", "off_on_lock"):
+        if k in ("off_on_shutdown", "off_on_sleep", "off_on_lock", "auto_update"):
             self._app.state.set(**{k: bool(v)}); self._app.push()
     def sleep(self, minutes): self._app.set_sleep(int(minutes))
     def autostart(self, on): self._app.set_autostart(on)

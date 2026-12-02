@@ -47,6 +47,8 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 ; lets Lumen see other PCs running Lumen on the local network (asks for admin confirmation)
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""Lumen peers"" dir=in action=allow protocol=UDP localport=48653 profile=any program=""{app}\Lumen.exe"""; Flags: shellexec runhidden waituntilterminated; Verb: runas; StatusMsg: "Allowing local network access..."; Check: not FirewallRuleExists
 Filename: "{app}\Lumen.exe"; Description: "Launch Lumen"; Flags: nowait postinstall skipifsilent
+; after an automatic update (silent install with /UPDATE=1), start Lumen again next to the clock
+Filename: "{app}\Lumen.exe"; Parameters: "--tray"; Flags: nowait runasoriginaluser; Check: IsUpdate
 
 [Code]
 procedure KillLumen();
@@ -60,6 +62,11 @@ var R: Integer;
 begin
   Exec(ExpandConstant('{sys}\netsh.exe'), 'advfirewall firewall show rule name="Lumen peers"', '', SW_HIDE, ewWaitUntilTerminated, R);
   Result := (R = 0);
+end;
+
+function IsUpdate(): Boolean;
+begin
+  Result := ExpandConstant('{param:UPDATE|0}') = '1';
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
