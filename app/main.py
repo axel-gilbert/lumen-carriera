@@ -99,7 +99,13 @@ class App:
     # ---------------- BLE callbacks ----------------
     def _on_device(self, addr, name):
         self.state.set(address=addr, name=name)
+        log.info("connected to %s (%s), restoring state: power=%s effect=%s", name, addr, self.state["power"], self.state["effect"])
         self.apply_full()
+        # right after connecting, the controller sometimes drops the first frames:
+        # send the saved state again a little later so the strip really comes back on
+        for delay in (1.5, 4.0):
+            t = threading.Timer(delay, lambda: self.status[0] == "connected" and not self._runner and not self._music and self.apply_full())
+            t.daemon = True; t.start()
         if self.state["power"] and self.state["soft_fx"] and not self._runner:
             self.set_soft_fx(self.state["soft_fx"])
 
