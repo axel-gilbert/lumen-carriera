@@ -76,5 +76,6 @@ class Updater:
         cmd = f'start "" /wait "{path}" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /UPDATE=1'
         if exe:
             cmd += f' & start "" "{exe}" --tray'
-        subprocess.Popen(["cmd", "/c", cmd], creationflags=0x00000008 | 0x00000200 | 0x08000000)  # detached, no window
+        # pass one string: a list would get its quotes escaped as \" which cmd.exe does not understand
+        subprocess.Popen(f'cmd.exe /d /c "{cmd}"', creationflags=0x00000200 | 0x08000000)  # new group, no window
         return True
